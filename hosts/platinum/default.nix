@@ -67,6 +67,10 @@ in
     wifi.home.enable = true;
   };
 
+  # Platinum already accepts subnet routes; declare it so `tailscale up`/`set`
+  # agree with the node's state.
+  my.features.network.vpn.tailscale.acceptRoutes = true;
+
   # Manually set firewall override
   networking.firewall.trustedInterfaces = [ "virbr-cluster" ];
 

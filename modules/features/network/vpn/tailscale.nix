@@ -2,23 +2,37 @@
 # Tailscale VPN Feature
 # ============================================================================
 # Provides Tailscale mesh VPN with optional age-encrypted auth key support
-# for automatic tailnet joining on first boot.
+# for automatic tailnet joining.
+#
+# Joining is done by nixpkgs' `tailscaled-autoconnect` unit (via
+# `services.tailscale.authKeyFile`). It watches the backend state and only
+# runs `tailscale up --auth-key` when the node actually needs authentication,
+# so it is safe on a node that is already logged in. The key is read from the
+# agenix runtime path at start-up and never enters the Nix store.
 #
 # Usage:
-#   # Use default encrypted auth key
+#   # Default: join with the agenix-encrypted auth key
 #   my.features.network.vpn.tailscale.enable = true;
 #
-#   # Disable auth key (manual authentication required)
+#   # Also accept subnet routes advertised by other nodes
+#   my.features.network.vpn.tailscale.acceptRoutes = true;
+#
+#   # No automatic login (authenticate by hand with `tailscale up`)
 #   my.features.network.vpn.tailscale = {
 #     enable = true;
-#     useAuthKeySecret = false;
+#     auth.mode = "manual";
 #   };
 #
-#   # Override with custom auth key
-#   my.features.network.vpn.tailscale.useAuthKeySecret = false;
-#   services.tailscale.authKeyFile = pkgs.writeText "custom-key" "tskey-...";
+#   # Bootstrap with a key that is not in agenix yet
+#   my.features.network.vpn.tailscale = {
+#     enable = true;
+#     auth = {
+#       mode = "bootstrap";
+#       bootstrapKey = "/path/to/key";
+#     };
+#   };
 # ============================================================================
-{ config, lib, pkgs, ... }:
+{ config, lib, ... }:
 let
   cfg = config.my.features.network.vpn.tailscale;
 
@@ -29,14 +43,28 @@ let
       cfg.auth.bootstrapKey
     else
       null;
+
+  # `tailscale up` refuses to change settings on a configured node unless every
+  # non-default flag is repeated, so the same flags go to `up` and `set`.
+  flags = lib.optional cfg.acceptRoutes "--accept-routes";
 in
 {
   options.my.features.network.vpn.tailscale = {
     enable = lib.mkEnableOption "Tailscale VPN";
 
+    acceptRoutes = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Accept subnet routes advertised by other nodes on the tailnet.";
+    };
+
     auth = {
       mode = lib.mkOption {
-        type = lib.types.enum [ "agenix" "bootstrap" "manual" ];
+        type = lib.types.enum [
+          "agenix"
+          "bootstrap"
+          "manual"
+        ];
         default = "agenix";
         description = ''
           How Tailscale authentication is handled:
@@ -55,45 +83,31 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    services.tailscale.enable = true;
+    assertions = [
+      {
+        assertion = cfg.auth.mode != "bootstrap" || cfg.auth.bootstrapKey != null;
+        message = "my.features.network.vpn.tailscale.auth.bootstrapKey must be set when auth.mode = \"bootstrap\".";
+      }
+    ];
 
-    systemd.services.tailscale-autologin = lib.mkIf (authKeyPath != null) {
-      wantedBy = [ "multi-user.target" ];
-      after = [ "network-online.target" "tailscaled.service" ];
-      wants = [ "network-online.target" "tailscaled.service" ];
+    services.tailscale = {
+      enable = true;
+      authKeyFile = authKeyPath;
+      extraUpFlags = flags;
+      extraSetFlags = flags;
+    };
 
+    # `tailscale up` blocks until the control server is reachable, so wait for
+    # the network and retry instead of failing once at boot.
+    systemd.services.tailscaled-autoconnect = lib.mkIf (authKeyPath != null) {
+      after = [ "network-online.target" ];
+      wants = [ "network-online.target" ];
+      startLimitBurst = 5;
+      startLimitIntervalSec = 300;
       serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-
-        ExecStartPre = ''
-          ${pkgs.coreutils}/bin/test -f ${authKeyPath}
-          for i in $(seq 1 10); do
-            ${pkgs.coreutils}/bin/test -S /var/run/tailscale/tailscaled.sock && break
-            sleep 0.5
-          done
-        '';
-
-        # Only log in when the node actually needs it. `tailscale up` refuses to
-        # run on an already-configured node unless every non-default flag (e.g.
-        # --accept-routes) is repeated, so an unconditional call failed on every
-        # boot after the first.
-        ExecStart = pkgs.writeShellScript "tailscale-autologin" ''
-          if ${pkgs.tailscale}/bin/tailscale status --peers=false >/dev/null 2>&1; then
-            exit 0
-          fi
-          exec ${pkgs.tailscale}/bin/tailscale up --authkey file:${authKeyPath}
-        '';
-
-        # Retry automatically if it fails
         Restart = "on-failure";
-        RestartSec = 5;  # wait 5 seconds before retry
+        RestartSec = 10;
       };
-
-      # Start limits belong in [Unit]; in [Service] systemd ignores them, so a
-      # failing login used to be retried forever.
-      startLimitBurst = 3;
-      startLimitIntervalSec = 60;
     };
   };
 }
