@@ -65,6 +65,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # OpenLogi - Logitech HID++ companion (upstream tracks far ahead of nixpkgs;
+    # needed for Actions Ring / MX Master 4 haptics). Only its package is used;
+    # the NixOS module comes from nixpkgs.
+    openlogi = {
+      url = "github:AprilNEA/OpenLogi";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Personal dotfiles flake containing configuration files
     dotfiles = {
       url = "github:arqamz/dotfiles";

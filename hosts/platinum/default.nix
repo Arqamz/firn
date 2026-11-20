@@ -66,6 +66,37 @@
   # - see chat/PR notes for the exact commands.
   my.features.virtualisation.waydroid.enable = true;
 
+  # OpenLogi: nixpkgs' programs.openlogi module installs the package and its udev
+  # rules (uaccess on hidraw/uinput); the package comes from the upstream flake.
+  programs.openlogi = {
+    enable = true;
+    # Upstream only adds the graphics RUNPATH (wayland/vulkan/GL) to
+    # openlogi-desktop. The Actions Ring helper, openlogi-overlay, is also GPUI
+    # and dlopen()s libwayland-client at runtime, so it panics with
+    # `NoWaylandLib` on startup and the ring never appears. Patch it here.
+    package =
+      let
+        orig = inputs.openlogi.packages.${pkgs.stdenv.hostPlatform.system}.openlogi;
+      in
+      pkgs.runCommand "openlogi-${orig.version}-overlayfix"
+        {
+          nativeBuildInputs = [ pkgs.patchelf ];
+          inherit (orig) version meta;
+        }
+        ''
+          cp -r ${orig} $out
+          chmod -R u+w $out
+          patchelf --add-rpath ${pkgs.lib.makeLibraryPath [ pkgs.libGL pkgs.wayland pkgs.vulkan-loader ]} $out/bin/openlogi-overlay
+          substituteInPlace $out/share/systemd/user/openlogi-agent.service \
+            --replace-quiet ${orig} $out
+        '';
+  };
+
+  # nixpkgs' module has no launchAtLogin/user service, so link the package's own
+  # openlogi-agent unit and start it with the graphical session.
+  systemd.packages = [ config.programs.openlogi.package ];
+  systemd.user.services.openlogi-agent.wantedBy = [ "graphical-session.target" ];
+
   # ============================================================================
   # User Configuration
   # ============================================================================
