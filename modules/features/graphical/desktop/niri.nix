@@ -7,7 +7,7 @@ in
 
   config = lib.mkIf cfg.enable {
     programs.niri.enable = true;
-    
+
     # Dependencies/tools that will be used
     environment.systemPackages = with pkgs; [
       foot
