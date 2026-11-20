@@ -1,4 +1,4 @@
-{ config, pkgs, inputs, ... }:
+{ config, lib, pkgs, inputs, ... }:
 let
   # Nebius AI Cloud CLI - not packaged in nixpkgs, so we fetch the pinned
   # static binary release directly. Bump `version`/`hash` together when
@@ -130,10 +130,21 @@ in
         '';
   };
 
-  # nixpkgs' module has no launchAtLogin/user service, so link the package's own
-  # openlogi-agent unit and start it with the graphical session.
-  systemd.packages = [ config.programs.openlogi.package ];
-  systemd.user.services.openlogi-agent.wantedBy = [ "graphical-session.target" ];
+  # nixpkgs' module installs no user service, so define the agent here (as the
+  # upstream flake module did) and start it with the graphical session. A
+  # wantedBy-only override of the packaged unit does not work: NixOS generates
+  # a unit without ExecStart that shadows the packaged one.
+  systemd.user.services.openlogi-agent = {
+    description = "OpenLogi background agent";
+    wantedBy = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    serviceConfig = {
+      ExecStart = lib.getExe' config.programs.openlogi.package "openlogi-agent";
+      Restart = "on-failure";
+      RestartSec = 5;
+    };
+  };
 
   # Provide a dynamic linker so pip-installed CUDA wheels (PyTorch cu12x for
   # Blackwell sm_120, CuPy, etc.) run unpatched inside dev-shell venvs.
