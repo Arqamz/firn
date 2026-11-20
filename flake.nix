@@ -10,6 +10,12 @@
     # Main package repository, following the rolling 'unstable' channel to always get latest packages
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    # Pre-commit / pre-push hooks, generated from the flake so they match CI
+    git-hooks = {
+      url = "github:cachix/git-hooks.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Hardware-specific modules (the Raspberry Pi kernels left nixpkgs)
     nixos-hardware = {
       url = "github:NixOS/nixos-hardware";
@@ -104,6 +110,19 @@
     let
       # Import custom library functions (e.g. mkSystem) passing inputs for access
       lib = import ./lib { inherit inputs; };
+
+      # Systems the dev tooling (formatter, checks, dev shell) is provided for
+      forAllSystems =
+        f:
+        nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (
+          system:
+          f (
+            import ./lib/dev.nix {
+              inherit inputs;
+              pkgs = nixpkgs.legacyPackages.${system};
+            }
+          )
+        );
     in
     {
       # NixOS System Configurations
@@ -194,6 +213,7 @@
       # ========================================================================
       # Expose SD images and other build artifacts as packages
       packages.x86_64-linux = {
+        nebius-cli = nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/nebius-cli.nix { };
         # Boron SD card image for Raspberry Pi Zero 2W
         # Build with: nix build .#boron-image
         boron-image = self.nixosConfigurations.boron.config.system.build.sdImage;
@@ -221,5 +241,23 @@
           modules = [ ./hosts/argon/home.nix ];
         };
       };
+
+      # ========================================================================
+      # Overlays
+      # ========================================================================
+      # Local packages (pkgs/), for use outside these hosts
+      overlays.default = import ./pkgs { inherit inputs; };
+
+      # ========================================================================
+      # Development tooling
+      # ========================================================================
+      # See lib/dev.nix. `nix fmt`, `nix develop`, `nix flake check`.
+      formatter = forAllSystems (dev: dev.formatter);
+      devShells = forAllSystems (dev: {
+        default = dev.shell;
+      });
+      checks = forAllSystems (dev: {
+        inherit (dev) pre-commit;
+      });
     };
 }
