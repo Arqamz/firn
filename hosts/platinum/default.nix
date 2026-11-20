@@ -111,7 +111,10 @@ in
     # `NoWaylandLib` on startup and the ring never appears. Patch it here.
     package =
       let
-        orig = inputs.openlogi.packages.${pkgs.stdenv.hostPlatform.system}.openlogi;
+        orig = inputs.openlogi.packages.${pkgs.stdenv.hostPlatform.system}.openlogi.overrideAttrs (old: {
+          # zstd-sys asks for the system libzstd, which upstream does not list.
+          buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.zstd ];
+        });
       in
       pkgs.runCommand "openlogi-${orig.version}-overlayfix"
         {
