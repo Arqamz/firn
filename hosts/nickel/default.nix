@@ -62,6 +62,11 @@
   # SDDM (Best for KDE)
   my.features.graphical.displaymanager.sddm.enable = true;
 
+  # Several desktops are enabled and Plasma and niri each claim to be the default
+  # session, which is a module conflict. Pick one; the others stay selectable
+  # from the login screen.
+  services.displayManager.defaultSession = "plasma";
+
   # LightDM (Best for XFCE)
   # my.features.graphical.displaymanager.lightdm.enable = true;
 
