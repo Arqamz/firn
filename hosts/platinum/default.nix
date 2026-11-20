@@ -166,6 +166,8 @@ in
       terraform
       nebius-cli
       acli
+      doctl
+      google-cloud-sdk
 
       # git
       gh
