@@ -39,6 +39,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Home Manager - used ONLY for non-NixOS hosts (e.g. proot/Android) that
+    # structurally can't activate users.users/environment.systemPackages
+    # because there's no systemd to run the activation. Every real NixOS
+    # host stays on the pure users.users approach; see hosts/argon/home.nix.
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Agenix - age-encrypted secrets for NixOS
     agenix = {
       url = "github:ryantm/agenix";
@@ -158,6 +167,29 @@
         # Boron SD card image for Raspberry Pi Zero 2W
         # Build with: nix build .#boron-image
         boron-image = self.nixosConfigurations.boron.config.system.build.sdImage;
+      };
+
+      # ========================================================================
+      # Home Manager Configurations
+      # ========================================================================
+      # Standalone home-manager configs, for hosts that cannot run NixOS itself.
+      # Accessible via `home-manager switch --flake .#<user>@<hostname>`
+      homeConfigurations = {
+
+        # ======================================================================
+        # Argon - Android/Termux (proot)
+        # ======================================================================
+        # Debian userland running under proot (via Termux's proot-distro),
+        # no systemd/real root available, so this can only ever be a plain
+        # user-level Nix profile rather than a NixOS host.
+        "arqam@argon" = inputs.home-manager.lib.homeManagerConfiguration {
+          pkgs = import nixpkgs {
+            system = "aarch64-linux";
+            config.allowUnfree = true;
+          };
+          extraSpecialArgs = { inherit inputs; };
+          modules = [ ./hosts/argon/home.nix ];
+        };
       };
     };
 }
