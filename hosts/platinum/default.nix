@@ -105,50 +105,8 @@ in
   # - see chat/PR notes for the exact commands.
   my.features.virtualisation.waydroid.enable = true;
 
-  # OpenLogi: nixpkgs' programs.openlogi module installs the package and its udev
-  # rules (uaccess on hidraw/uinput); the package comes from the upstream flake.
-  programs.openlogi = {
-    enable = true;
-    # Upstream only adds the graphics RUNPATH (wayland/vulkan/GL) to
-    # openlogi-desktop. The Actions Ring helper, openlogi-overlay, is also GPUI
-    # and dlopen()s libwayland-client at runtime, so it panics with
-    # `NoWaylandLib` on startup and the ring never appears. Patch it here.
-    package =
-      let
-        orig = inputs.openlogi.packages.${pkgs.stdenv.hostPlatform.system}.openlogi.overrideAttrs (old: {
-          # zstd-sys asks for the system libzstd, which upstream does not list.
-          buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.zstd ];
-        });
-      in
-      pkgs.runCommand "openlogi-${orig.version}-overlayfix"
-        {
-          nativeBuildInputs = [ pkgs.patchelf ];
-          inherit (orig) version meta;
-        }
-        ''
-          cp -r ${orig} $out
-          chmod -R u+w $out
-          patchelf --add-rpath ${pkgs.lib.makeLibraryPath [ pkgs.libGL pkgs.wayland pkgs.vulkan-loader ]} $out/bin/openlogi-overlay
-          substituteInPlace $out/share/systemd/user/openlogi-agent.service \
-            --replace-quiet ${orig} $out
-        '';
-  };
-
-  # nixpkgs' module installs no user service, so define the agent here (as the
-  # upstream flake module did) and start it with the graphical session. A
-  # wantedBy-only override of the packaged unit does not work: NixOS generates
-  # a unit without ExecStart that shadows the packaged one.
-  systemd.user.services.openlogi-agent = {
-    description = "OpenLogi background agent";
-    wantedBy = [ "graphical-session.target" ];
-    after = [ "graphical-session.target" ];
-    partOf = [ "graphical-session.target" ];
-    serviceConfig = {
-      ExecStart = lib.getExe' config.programs.openlogi.package "openlogi-agent";
-      Restart = "on-failure";
-      RestartSec = 5;
-    };
-  };
+  # Logitech HID++ devices (OpenLogi)
+  my.hardware.logitech.enable = true;
 
   # Provide a dynamic linker so pip-installed CUDA wheels (PyTorch cu12x for
   # Blackwell sm_120, CuPy, etc.) run unpatched inside dev-shell venvs.
