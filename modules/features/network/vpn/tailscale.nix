@@ -74,15 +74,26 @@ in
           done
         '';
 
-        ExecStart = ''
-          ${pkgs.tailscale}/bin/tailscale up --authkey file:${authKeyPath}
+        # Only log in when the node actually needs it. `tailscale up` refuses to
+        # run on an already-configured node unless every non-default flag (e.g.
+        # --accept-routes) is repeated, so an unconditional call failed on every
+        # boot after the first.
+        ExecStart = pkgs.writeShellScript "tailscale-autologin" ''
+          if ${pkgs.tailscale}/bin/tailscale status --peers=false >/dev/null 2>&1; then
+            exit 0
+          fi
+          exec ${pkgs.tailscale}/bin/tailscale up --authkey file:${authKeyPath}
         '';
 
         # Retry automatically if it fails
         Restart = "on-failure";
         RestartSec = 5;  # wait 5 seconds before retry
-        StartLimitBurst = 2;  # max 2 retries
       };
+
+      # Start limits belong in [Unit]; in [Service] systemd ignores them, so a
+      # failing login used to be retried forever.
+      startLimitBurst = 3;
+      startLimitIntervalSec = 60;
     };
   };
 }
