@@ -1,4 +1,33 @@
 { config, pkgs, inputs, ... }:
+let
+  # Nebius AI Cloud CLI - not packaged in nixpkgs, so we fetch the pinned
+  # static binary release directly. Bump `version`/`hash` together when
+  # updating (https://storage.eu-north1.nebius.cloud/cli/release/stable).
+  nebius-cli = pkgs.stdenvNoCC.mkDerivation rec {
+    pname = "nebius-cli";
+    version = "0.12.267";
+
+    src = pkgs.fetchurl {
+      url = "https://storage.eu-north1.nebius.cloud/cli/release/${version}/linux/x86_64/nebius";
+      hash = "sha256-Bld2WuCwo1BXdKUmO3fYGiqs6QWw/+/Ln7LqXMN3OaE=";
+    };
+
+    dontUnpack = true;
+    dontBuild = true;
+
+    installPhase = ''
+      runHook preInstall
+      install -Dm755 $src $out/bin/nebius
+      runHook postInstall
+    '';
+
+    meta = with pkgs.lib; {
+      description = "Nebius AI Cloud CLI";
+      homepage = "https://nebius.com";
+      platforms = [ "x86_64-linux" ];
+    };
+  };
+in
 {
   imports = [
     # Include the results of the hardware scan (file systems, kernel modules, etc.)
@@ -124,11 +153,29 @@
       #inputs.opencode.packages.${pkgs.stdenv.hostPlatform.system}.default
       inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
 
+      # Zed editor
+      zed-editor
+
       # ClaudeCode
       claude-code
 
       # CLI
       license-cli
+      awscli2
+      ssm-session-manager-plugin
+      terraform
+      nebius-cli
+      acli
+
+      # git
+      gh
+      glab
+
+      # Misc
+      texliveFull
+
+      # niri's XF86AudioPlay/Next/Prev binds (and openlogi media gestures) shell out to this
+      playerctl
 
       # GUI Applications
       spotify-tray
@@ -141,6 +188,7 @@
       mpv
       nemo
     ];
+
     openssh.authorizedKeys.keys = [ 
       config.my.constants.ssh-keys.arqam
     ];
