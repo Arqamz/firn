@@ -61,6 +61,11 @@
     nvidia = true;
   };
 
+  # Android container for sideloading/running mobile apps under niri (Wayland).
+  # First-time setup (waydroid init, ARM translation, app install) is manual
+  # - see chat/PR notes for the exact commands.
+  my.features.virtualisation.waydroid.enable = true;
+
   # ============================================================================
   # User Configuration
   # ============================================================================
