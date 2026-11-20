@@ -1,6 +1,14 @@
 { inputs }:
 let
   recursivelyImport = import ./recursivelyImport.nix { lib = inputs.nixpkgs.lib; };
+
+  # Every role defined under modules/roles. Keep in sync when adding one.
+  knownRoles = [
+    "interactive"
+    "mobile"
+    "compute"
+    "server"
+  ];
 in
 {
   # ============================================================================
@@ -94,10 +102,17 @@ in
           # ====================================================================
           # Roles: Enable based on the roles list
           # ====================================================================
-          my.roles.interactive.enable = builtins.elem "interactive" roles;
-          my.roles.mobile.enable = builtins.elem "mobile" roles;
-          my.roles.compute.enable = builtins.elem "compute" roles;
-          my.roles.server.enable = builtins.elem "server" roles;
+          my.roles = lib.genAttrs knownRoles (role: {
+            enable = builtins.elem role roles;
+          });
+
+          # A misspelt role would otherwise silently enable nothing
+          assertions = [
+            {
+              assertion = builtins.all (role: builtins.elem role knownRoles) roles;
+              message = "mkSystem: unknown role(s) for ${hostname}: ${toString (builtins.filter (role: !(builtins.elem role knownRoles)) roles)} (known: ${toString knownRoles})";
+            }
+          ];
         })
         
         # ======================================================================
