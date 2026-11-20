@@ -32,8 +32,8 @@ in
   config = lib.mkIf cfg.enable {
     virtualisation.docker.enable = true;
 
-    # Modern NixOS GPU container integration (replaces enableNvidia).
-    # Exposes the GPU to `docker run --gpus all ...` via CDI.
+    # CDI-based GPU support: `docker run --device nvidia.com/gpu=all ...`.
+    # `--gpus all` additionally needs the nvidia runtime registered below.
     hardware.nvidia-container-toolkit.enable = lib.mkIf cfg.nvidia true;
 
     virtualisation.docker.daemon.settings = lib.mkIf cfg.nvidia {
