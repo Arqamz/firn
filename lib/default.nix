@@ -94,10 +94,15 @@ in
           # ====================================================================
           # When cross-compiling, configure nixpkgs to use the build system
           # as the localSystem and the target system as crossSystem
-          nixpkgs = lib.mkIf isCrossCompiling {
-            buildPlatform = lib.systems.elaborate buildSystem;
-            hostPlatform = lib.systems.elaborate system;
-          };
+          nixpkgs = lib.mkMerge [
+            (lib.mkIf isCrossCompiling {
+              buildPlatform = lib.systems.elaborate buildSystem;
+              hostPlatform = lib.systems.elaborate system;
+            })
+
+            # Local packages (pkgs/), available as `pkgs.<name>` on every host
+            { overlays = [ (import ../pkgs { inherit inputs; }) ]; }
+          ];
 
           # ====================================================================
           # Roles: Enable based on the roles list

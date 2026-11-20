@@ -1,0 +1,20 @@
+# ============================================================================
+# Local package overlay
+# ============================================================================
+# Packages that are not in nixpkgs, or that need local fixes, one file each.
+# Applied to every host by `lib.mkSystem` and exposed as `overlays.default`
+# (and the packages as `packages.<system>.*`) from the flake.
+#
+# Add a package by dropping `<name>.nix` here and listing it below.
+# ============================================================================
+{ inputs }:
+final: _prev: {
+  # Not packaged in nixpkgs: the pinned static release binary.
+  nebius-cli = final.callPackage ./nebius-cli.nix { };
+
+  # Deliberately shadows nixpkgs' `openlogi`: the upstream flake tracks far
+  # ahead of nixpkgs (the Actions Ring and MX Master 4 haptics need it) and
+  # needs the fixes in openlogi.nix. `programs.openlogi` picks this up because
+  # its `package` defaults to `pkgs.openlogi`.
+  openlogi = final.callPackage ./openlogi.nix { inherit inputs; };
+}
