@@ -25,7 +25,9 @@ in
     my.features.power.enable = lib.mkDefault true;
     my.features.power.mobile = lib.mkDefault true;
     
-    # Backlight control
-    programs.light.enable = lib.mkDefault true;
+    # Backlight control (programs.light was removed from nixpkgs). brightnessctl
+    # ships udev rules that grant the active session access to the backlight.
+    environment.systemPackages = [ pkgs.brightnessctl ];
+    services.udev.packages = [ pkgs.brightnessctl ];
   };
 }
