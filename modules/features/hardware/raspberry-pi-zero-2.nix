@@ -65,9 +65,10 @@ in
       deviceTree = {
         enable = true;
 
-        # Use the Raspberry Pi 3 kernel package:
-        # Pi Zero 2 W shares the BCM2710/BCM2837 (ARMv8 Cortex-A53) SoC family
-        kernelPackage = pkgs.linuxKernel.packages.linux_rpi3.kernel;
+        # Use the kernel selected by nixos-hardware's raspberry-pi-3 module (imported
+        # by the host): the Pi Zero 2 W shares the BCM2710/BCM2837 (ARMv8
+        # Cortex-A53) SoC family with the Pi 3.
+        kernelPackage = config.boot.kernelPackages.kernel;
 
         # Select device trees for BCM2837-class SoCs
         # (used by Raspberry Pi 3 and Pi Zero 2 W)
@@ -95,9 +96,6 @@ in
     # Boot Configuration
     # ============================================================================
     boot = {
-      # Use the Raspberry Pi Zero 2W optimized kernel
-      kernelPackages = pkgs.linuxPackages_rpi02w;
-
       # Kernel modules required for USB boot and storage
       initrd.availableKernelModules = [
         "xhci_pci"     # USB 3.0 controller

@@ -10,7 +10,7 @@
 #   - GPIO: 40-pin header with I2C, SPI, PWM support
 #
 # ============================================================================
-{ config, lib, pkgs, modulesPath, ... }:
+{ config, lib, pkgs, inputs, modulesPath, ... }:
 {
   # ============================================================================
   # Imports
@@ -18,20 +18,12 @@
   imports = [
     # Base SD image configuration for aarch64
     "${modulesPath}/installer/sd-card/sd-image-aarch64.nix"
-  ];
 
-  # ============================================================================
-  # Workarounds
-  # ============================================================================
-  # WORKAROUND: Bypass missing AHCI modules on Raspberry Pi
-  # The Pi's kernel configuration is missing some AHCI (SATA) modules that
-  # NixOS's module closure builder expects. This overlay allows the build to
-  # proceed by skipping the missing modules check.
-  # See: https://discourse.nixos.org/t/does-pkgs-linuxpackages-rpi3-build-all-required-kernel-modules/42509
-  nixpkgs.overlays = [
-    (final: super: {
-      makeModulesClosure = x: super.makeModulesClosure (x // { allowMissing = true; });
-    })
+    # Pi 3-family kernel, extlinux boot, wireless firmware and the workaround for
+    # the missing AHCI modules in the Pi kernel (the linux-rpi kernels were
+    # removed from nixpkgs). See:
+    # https://discourse.nixos.org/t/does-pkgs-linuxpackages-rpi3-build-all-required-kernel-modules/42509
+    inputs.nixos-hardware.nixosModules.raspberry-pi-3
   ];
 
   # ============================================================================

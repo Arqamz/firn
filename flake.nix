@@ -10,8 +10,11 @@
     # Main package repository, following the rolling 'unstable' channel to always get latest packages
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     
-    # Small channel for faster updates
-    nixpkgs-small.url = "github:NixOS/nixpkgs/nixos-unstable-small";
+    # Hardware-specific modules (the Raspberry Pi kernels left nixpkgs)
+    nixos-hardware = {
+      url = "github:NixOS/nixos-hardware";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # NixOS on WSL
     nixos-wsl.url = "github:nix-community/NixOS-WSL/main";
