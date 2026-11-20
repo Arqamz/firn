@@ -1,7 +1,7 @@
 { inputs, pkgs, ... }:
 {
   _module.args.packageSets = {
-    core = with pkgs; [ ripgrep fd jq htop tmux lsof ];
+    core = with pkgs; [ ripgrep fd jq htop tmux lsof zip unzip ];
 
     net = with pkgs; [ ethtool mtr ];
 
