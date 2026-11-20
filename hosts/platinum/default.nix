@@ -26,7 +26,10 @@
   
   # Audio
   my.features.audio.pipewire.enable = true;
-  
+
+  # Power (UPower + tuned — also powers Noctalia's battery/power-profile widgets)
+  my.features.power.enable = true;
+
   # Network
   my.features.network = {
     dns.enable = true;
