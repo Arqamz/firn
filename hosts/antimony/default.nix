@@ -97,7 +97,8 @@
     packages = with pkgs; [
       # Flake inputs
       inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
-      inputs.opencode.packages.${pkgs.stdenv.hostPlatform.system}.default
+      libnotify # notify-send, used by Claude Code hooks (Noctalia is the notification daemon)
+      #inputs.opencode.packages.${pkgs.stdenv.hostPlatform.system}.default
       inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
 
       # CLI

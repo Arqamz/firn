@@ -27,11 +27,22 @@
       url = "git+https://github.com/hyprwm/Hyprland?submodules=1";
     };
 
-    # OpenCode
-    opencode = {
-      url = "github:anomalyco/opencode";
+    # ClaudeCode
+    claude-code = {
+      url = "github:sadjow/claude-code-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # OpenCode
+    #opencode = {
+    #  url = "github:anomalyco/opencode";
+    #};
+
+    # Zed Editor
+    # zed = {
+    #   url = "github:zed-industries/zed/stable";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    # };
 
     # Antigravity Nix
     antigravity-nix = {

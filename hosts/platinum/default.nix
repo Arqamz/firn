@@ -53,14 +53,22 @@
   # ============================================================================
   # User Configuration
   # ============================================================================
+
+  # ClaudeCode overlay from flake input
+  nixpkgs.overlays = [ inputs.claude-code.overlays.default ];
+
   users.users.arqam = {
     isNormalUser = true;
     extraGroups = [ "wheel" "libvirtd" "kvm" ];
     packages = with pkgs; [
       # Flake inputs
       inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
-      inputs.opencode.packages.${pkgs.stdenv.hostPlatform.system}.default
+      libnotify # notify-send, used by Claude Code hooks (Noctalia is the notification daemon)
+      #inputs.opencode.packages.${pkgs.stdenv.hostPlatform.system}.default
       inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
+
+      # ClaudeCode
+      claude-code
 
       # CLI
       license-cli
