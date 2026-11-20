@@ -44,6 +44,10 @@
   # ============================================================================
   my.hardware.rpizero2.enable = true;
 
+  # No ZFS here. Take the 26.11 default now instead of the deprecated `true`,
+  # which only exists to warn about data-loss risk on ZFS roots.
+  boot.zfs.forceImportRoot = false;
+
   # ============================================================================
   # SD Image Configuration
   # ============================================================================
