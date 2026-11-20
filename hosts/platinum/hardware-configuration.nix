@@ -48,6 +48,13 @@
       fsType = "ext4";
     };
 
+  # Dedicated LV for Docker so images/build-cache can never fill /home or /
+  fileSystems."/var/lib/docker" =
+    { device = "/dev/mapper/vg0-lv--docker";
+      fsType = "ext4";
+      options = [ "noatime" ];
+    };
+
   swapDevices = [ 
     { label = "swap"; 
       discardPolicy = "once";

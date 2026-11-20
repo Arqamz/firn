@@ -52,6 +52,16 @@
   my.hardware.bluetooth.enable = true;
 
   # ============================================================================
+  # Virtualisation
+  # ============================================================================
+  # Docker with NVIDIA GPU passthrough for containerised GPU workloads
+  # (NGC images, GPU-accelerated HPL, k8s device-plugin experiments).
+  my.features.virtualisation.docker = {
+    enable = true;
+    nvidia = true;
+  };
+
+  # ============================================================================
   # User Configuration
   # ============================================================================
 
@@ -60,7 +70,7 @@
 
   users.users.arqam = {
     isNormalUser = true;
-    extraGroups = [ "wheel" "libvirtd" "kvm" ];
+    extraGroups = [ "wheel" "libvirtd" "kvm" "docker" ];
     packages = with pkgs; [
       # Flake inputs
       inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
