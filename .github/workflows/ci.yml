@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      hosts:
+        description: 'JSON list of hosts to build, e.g. ["zinc","antimony"]'
+        default: '["zinc"]'
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Same checks the pre-commit/pre-push hooks run locally (lib/dev.nix), plus
+  # the two things a laptop cannot be trusted to remember.
+  check:
+    name: Lint and evaluate every host
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v31
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+      # nixfmt, statix, deadnix, merge-conflict and private-key checks, and
+      # every nixosConfiguration must evaluate.
+      - name: nix flake check
+        run: nix flake check --print-build-logs
+
+      # The runner is x86_64, so aarch64-only outputs (boron) are skipped above.
+      - name: Evaluate outputs for every system
+        run: nix flake check --all-systems --no-build
+
+      # Fetches the pinned release binary, so a dead URL or a stale hash fails
+      # here instead of during a deploy.
+      - name: Build nebius-cli
+        run: nix build .#nebius-cli --no-link --print-build-logs
+
+  # Real builds are expensive (and platinum alone is tens of GB), so only the
+  # small hosts run by default. Pick others with "Run workflow".
+  build:
+    name: Build ${{ matrix.host }}
+    needs: check
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        host: ${{ fromJSON(inputs.hosts || '["zinc"]') }}
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v2.0.0
+        with:
+          tool-cache: false
+          large-packages: false
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v31
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build system closure
+        run: >-
+          nix build
+          ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel"
+          --no-link --print-build-logs

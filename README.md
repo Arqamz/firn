@@ -41,7 +41,9 @@ This approach ensures code is **composable**, **explainable**, and **reusable** 
   - **`policy/`**: Intentional defaults and global preferences (e.g., unfree software, tailscale, garbage collection, security policies).
   - **`features/`**: Opt-in units of functionality (e.g., `graphical/niri`, `audio/pipewire`, `network/`). Features are narrow and implementation-focused.
   - **`roles/`**: High-level machine identities (`interactive`, `server`, `mobile`, `compute`) that compose features to define a system's purpose.
-- **`lib/`**: Helpers like `mkSystem` and `recursivelyImport` to streamline system creation and reduce boilerplate.
+- **`pkgs/`**: Local packages (not in nixpkgs, or needing local fixes), one file each, applied to every host as an overlay and exposed as `overlays.default`.
+- **`pkgs/`**: Local packages (not in nixpkgs, or needing local fixes), one file each, applied to every host as an overlay and exposed as `overlays.default`.
+- **`lib/`**: Helpers like `mkSystem` and `recursivelyImport` to streamline system creation and reduce boilerplate. `lib/dev.nix` defines the formatter, linters and git hooks. `lib/dev.nix` defines the formatter, linters and git hooks.
 
 ## The Fleet
 
@@ -49,6 +51,29 @@ This approach ensures code is **composable**, **explainable**, and **reusable** 
 | :--- | :--- | :--- | :--- |
 | **Platinum** | My daily driving desktop workstation boasting a Ryzen 7 7700 and 5060Ti. | `interactive`, `compute` | NixOS ● x86_64-linux |
 | **Zinc** | A handy WSL2 setup for development work when I'm stuck on Windows. | `interactive` | WSL2 ● x86_64-linux |
+| **Antimony** | HP 15cc101nx laptop running Hyprland with the Noctalia shell. | `interactive`, `mobile` | NixOS ● x86_64-linux |
+| **Nickel** | A QEMU VM used to try desktop environments (GNOME, Plasma, niri, XFCE). | `interactive` | NixOS ● x86_64-linux |
+| **Boron** | Headless Raspberry Pi Zero 2W for light homelabbing, cross-compiled and deployed over SSH. | `server` | NixOS ● aarch64-linux |
+| **Argon** | Debian under proot on Android. It cannot run NixOS, so it is a standalone home-manager profile (the one place home-manager is used). | n/a | home-manager ● aarch64-linux |
+| **Antimony** | HP 15cc101nx laptop running Hyprland with the Noctalia shell. | `interactive`, `mobile` | NixOS ● x86_64-linux |
+| **Nickel** | A QEMU VM used to try desktop environments (GNOME, Plasma, niri, XFCE). | `interactive` | NixOS ● x86_64-linux |
+| **Boron** | Headless Raspberry Pi Zero 2W for light homelabbing, cross-compiled and deployed over SSH. | `server` | NixOS ● aarch64-linux |
+| **Argon** | Debian under proot on Android. It cannot run NixOS, so it is a standalone home-manager profile (the one place home-manager is used). | n/a | home-manager ● aarch64-linux |
+
+## Development
+
+```sh
+nix develop        # dev shell; installs the git hooks
+nix fmt            # format every Nix file
+nix flake check    # lint + evaluate every host (what CI runs)
+```
+
+Entering `nix develop` installs two git hooks, generated from `lib/dev.nix`:
+
+- **pre-commit**: nixfmt, statix, deadnix, actionlint, merge-conflict and private-key checks on the staged files.
+- **pre-push**: `nix flake check --no-build`, so a push cannot carry a host that no longer evaluates.
+
+CI (`.github/workflows/ci.yml`) runs the same checks plus an evaluation of every system, and builds the small hosts. `update-flake-lock.yml` opens a weekly `flake.lock` update PR for CI to vet; add a `FLAKE_UPDATE_TOKEN` secret (a fine-grained PAT) so CI actually runs on that PR. Deployment is deliberately manual: build and switch a host yourself after reviewing the update.
 
 ## Goals
 

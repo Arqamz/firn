@@ -10,7 +10,8 @@
 #   nix flake check      lint + evaluate every host (what CI runs)
 #
 # Hooks:
-#   pre-commit  nixfmt, statix, deadnix, merge-conflict and private-key checks
+#   pre-commit  nixfmt, statix, deadnix, actionlint, merge-conflict and
+#               private-key checks
 #               (only on staged files)
 #   pre-push    `nix flake check --no-build`: every host must still evaluate
 # ============================================================================
@@ -55,6 +56,7 @@ let
         # Unused module arguments ({ config, lib, ... }) are conventional noise
         settings.noLambdaPatternNames = true;
       };
+      actionlint.enable = true;
       check-merge-conflicts.enable = true;
       detect-private-keys.enable = true;
 
