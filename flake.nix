@@ -69,7 +69,7 @@
     # needed for Actions Ring / MX Master 4 haptics). Only its package is used;
     # the NixOS module comes from nixpkgs.
     openlogi = {
-      url = "github:AprilNEA/OpenLogi";
+      url = "github:AprilNEA/OpenLogi?dir=packaging";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
