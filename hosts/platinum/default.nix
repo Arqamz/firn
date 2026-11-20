@@ -97,6 +97,10 @@
   systemd.packages = [ config.programs.openlogi.package ];
   systemd.user.services.openlogi-agent.wantedBy = [ "graphical-session.target" ];
 
+  # Provide a dynamic linker so pip-installed CUDA wheels (PyTorch cu12x for
+  # Blackwell sm_120, CuPy, etc.) run unpatched inside dev-shell venvs.
+  programs.nix-ld.enable = true;
+
   # ============================================================================
   # User Configuration
   # ============================================================================
