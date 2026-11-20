@@ -49,6 +49,7 @@
   # Hardware
   # ============================================================================
   my.hardware.nvidia.enable = true;
+  my.hardware.bluetooth.enable = true;
 
   # ============================================================================
   # User Configuration
