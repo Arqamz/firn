@@ -2,9 +2,17 @@
 # Docker Virtualisation Feature
 # ============================================================================
 # Docker engine with optional NVIDIA GPU passthrough via the CDI-based
-# nvidia-container-toolkit (the modern replacement for the removed
-# virtualisation.docker.enableNvidia option). Enable `nvidia` only on hosts
-# that also set my.hardware.nvidia.enable.
+# nvidia-container-toolkit. Enable `nvidia` only on hosts that also set
+# my.hardware.nvidia.enable.
+#
+# nixpkgs only registers the `nvidia` docker runtime (needed for
+# `docker run --gpus all`) and writes /etc/nvidia-container-runtime/config.toml
+# under the DEPRECATED `virtualisation.docker.enableNvidia`; the replacement,
+# `hardware.nvidia-container-toolkit.enable`, enables CDI only
+# (`--device nvidia.com/gpu=all`). So the runtime registration and config.toml
+# below deliberately mirror what the deprecated option generates (compare with
+# nixos/modules/services/hardware/nvidia-container-toolkit/default.nix when
+# bumping nixpkgs).
 # ============================================================================
 { config, lib, pkgs, ... }:
 let
@@ -30,11 +38,18 @@ in
         "nvidia-container-runtime";
     };
 
+    # The runtime shells out to the toolkit's tools, so docker needs them on PATH.
+    virtualisation.docker.extraPackages = lib.mkIf cfg.nvidia [
+      (lib.getOutput "tools" config.hardware.nvidia-container-toolkit.package)
+    ];
+
     environment.etc."nvidia-container-runtime/config.toml" = lib.mkIf cfg.nvidia {
       text = ''
         accept-nvidia-visible-devices-as-volume-mounts = true
         disable-require = true
+        supported-driver-capabilities = "compat32,compute,display,graphics,ngx,utility,video"
         [nvidia-container-cli]
+        environment = []
         ldconfig = "@${lib.getExe' pkgs.glibc "ldconfig"}"
         load-kmods = true
         no-cgroups = false
@@ -44,6 +59,7 @@ in
         runtimes = ["docker-runc", "runc", "crun"]
         [nvidia-container-runtime-hook]
         path = "${lib.getOutput "tools" config.hardware.nvidia-container-toolkit.package}/bin/nvidia-container-runtime-hook"
+        skip-mode-detection = false
         [nvidia-ctk]
         path = "${lib.getExe' config.hardware.nvidia-container-toolkit.package "nvidia-ctk"}"
       '';
