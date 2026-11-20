@@ -8,7 +8,13 @@
 #   - Intel i7-8550U CPU with UHD 620 iGPU and a 940MX dGPU
 #   - Btrfs filesystem with subvolumes (@root, @nix, @persist)
 # ============================================================================
-{ config, lib, pkgs, inputs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 {
   imports = [
     # Include the results of the hardware scan (file systems, kernel modules, etc.)
@@ -30,13 +36,13 @@
   # ============================================================================
   # Features
   # ============================================================================
-  
+
   # Graphical - Hyprland compositor
   my.features.graphical.desktop.hyprland.enable = true;
-  
+
   # Audio
   my.features.audio.pipewire.enable = true;
-  
+
   # Network
   my.features.network = {
     dns.enable = true;
@@ -46,8 +52,11 @@
   };
 
   # DNS servers must be set manually since the feature doesn't assume them
-  networking.nameservers = [ "1.1.1.1" "8.8.8.8" ];
-  
+  networking.nameservers = [
+    "1.1.1.1"
+    "8.8.8.8"
+  ];
+
   # Security - Enables GNUPG agent, OpenSSH server, and sudo settings
   my.features.security = {
     enable = true;
@@ -56,10 +65,10 @@
 
   # For remote deployment over ssh
   services.openssh.settings.PermitRootLogin = lib.mkForce "yes";
-  
+
   # Tailscale VPN
   my.features.network.vpn.tailscale.enable = true;
-  
+
   # System (boot/locale)
   my.features.system.enable = true;
 
@@ -75,7 +84,7 @@
   # ============================================================================
   # Services
   # ============================================================================
-  
+
   # NTP time synchronization
   services.timesyncd.enable = true;
 
@@ -89,7 +98,7 @@
     isNormalUser = true;
     home = "/home/arqam";
     description = "arqam";
-    extraGroups = [ 
+    extraGroups = [
       "wheel"
       "networkmanager"
     ];
@@ -115,8 +124,8 @@
       mpv
       nemo
     ];
-    
-    openssh.authorizedKeys.keys = [ 
+
+    openssh.authorizedKeys.keys = [
       config.my.constants.ssh-keys.arqam
     ];
   };

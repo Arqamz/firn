@@ -1,9 +1,16 @@
-{ config, lib, pkgs, inputs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 let
   cfg = config.my.features.graphical.desktop.hyprland;
 in
 {
-  options.my.features.graphical.desktop.hyprland.enable = lib.mkEnableOption "Hyprland Window Manager";
+  options.my.features.graphical.desktop.hyprland.enable =
+    lib.mkEnableOption "Hyprland Window Manager";
 
   config = lib.mkIf cfg.enable {
     nix.settings = {

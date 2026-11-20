@@ -15,7 +15,7 @@ in
   # mkSystem Helper
   # ============================================================================
   # A wrapper around nixpkgs.lib.nixosSystem to reduce boilerplate in flake.nix.
-  # 
+  #
   # This function:
   #   1. Injects flake inputs into all modules via specialArgs
   #   2. Sets the hostname and stateVersion automatically
@@ -51,30 +51,31 @@ in
   #     modules = [ ./hosts/myhost ];
   #   }
   # ============================================================================
-  mkSystem = { 
-    hostname, 
-    system, 
-    platform,  # Required: "nixos-linux" | "nixos-wsl" | "nix-darwin"
-    modules ? [], 
-    roles ? [], 
-    stateVersion ? "25.11",
-    specialArgs ? {},
-    buildSystem ? system  # Defaults to same as system (native build)
-  }:
+  mkSystem =
+    {
+      hostname,
+      system,
+      platform, # Required: "nixos-linux" | "nixos-wsl" | "nix-darwin"
+      modules ? [ ],
+      roles ? [ ],
+      stateVersion ? "25.11",
+      specialArgs ? { },
+      buildSystem ? system, # Defaults to same as system (native build)
+    }:
     let
       # Determine if we need cross-compilation
       isCrossCompiling = buildSystem != system;
     in
     inputs.nixpkgs.lib.nixosSystem {
       inherit system;
-      
+
       # Pass flake inputs and platform to all modules
       # Also extend lib with project helpers (recursivelyImport)
       specialArgs = specialArgs // {
         inherit inputs platform;
         lib = inputs.nixpkgs.lib.extend (_: _: { inherit recursivelyImport; });
       };
-      
+
       modules = [
         # ======================================================================
         # Agenix module for secret management
@@ -115,17 +116,20 @@ in
           assertions = [
             {
               assertion = builtins.all (role: builtins.elem role knownRoles) roles;
-              message = "mkSystem: unknown role(s) for ${hostname}: ${toString (builtins.filter (role: !(builtins.elem role knownRoles)) roles)} (known: ${toString knownRoles})";
+              message = "mkSystem: unknown role(s) for ${hostname}: ${
+                toString (builtins.filter (role: !(builtins.elem role knownRoles)) roles)
+              } (known: ${toString knownRoles})";
             }
           ];
         })
-        
+
         # ======================================================================
         # Global module tree import
         # ======================================================================
         # Import the 'modules' directory tree (core, features, roles)
         # to ensure all config options (e.g., `my.features...`) are defined.
         ../modules
-      ] ++ modules;
+      ]
+      ++ modules;
     };
 }

@@ -14,7 +14,13 @@
 #
 # It explicitly does NOT enable interactive, graphical, or audio features.
 # ============================================================================
-{ config, lib, pkgs, packageSets, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  packageSets,
+  ...
+}:
 let
   cfg = config.my.roles.server;
 in
@@ -24,9 +30,6 @@ in
   config = lib.mkIf cfg.enable {
     my.features.shell.zsh.enable = lib.mkDefault true;
 
-    environment.systemPackages = (
-      packageSets.core
-      ++ packageSets.net
-    );
+    environment.systemPackages = (packageSets.core ++ packageSets.net);
   };
 }

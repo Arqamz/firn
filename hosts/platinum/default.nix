@@ -1,4 +1,10 @@
-{ config, pkgs, inputs, packageSets, ... }:
+{
+  config,
+  pkgs,
+  inputs,
+  packageSets,
+  ...
+}:
 {
   imports = [
     # Include the results of the hardware scan (file systems, kernel modules, etc.)
@@ -20,10 +26,10 @@
   # ============================================================================
   # Features
   # ============================================================================
-  
+
   # Graphical
   my.features.graphical.desktop.niri.enable = true;
-  
+
   # Audio
   my.features.audio.pipewire.enable = true;
 
@@ -46,12 +52,15 @@
   networking.firewall.trustedInterfaces = [ "virbr-cluster" ];
 
   # DNS servers must be set manually since the feature doesn't assume them
-  networking.nameservers = [ "1.1.1.1" "8.8.8.8" ];
+  networking.nameservers = [
+    "1.1.1.1"
+    "8.8.8.8"
+  ];
 
   # Security
   # Enables GNUPG agent, OpenSSH server, and sudo settings
   my.features.security.enable = true;
-  
+
   # System (boot/locale)
   my.features.system.enable = true;
 
@@ -92,46 +101,53 @@
 
   users.users.arqam = {
     isNormalUser = true;
-    extraGroups = [ "wheel" "libvirtd" "kvm" "docker" ];
-    packages = (with pkgs; [
-      # Flake inputs
-      inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
-      libnotify # notify-send, used by Claude Code hooks (Noctalia is the notification daemon)
-      #inputs.opencode.packages.${pkgs.stdenv.hostPlatform.system}.default
-      inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
+    extraGroups = [
+      "wheel"
+      "libvirtd"
+      "kvm"
+      "docker"
+    ];
+    packages =
+      (with pkgs; [
+        # Flake inputs
+        inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
+        libnotify # notify-send, used by Claude Code hooks (Noctalia is the notification daemon)
+        #inputs.opencode.packages.${pkgs.stdenv.hostPlatform.system}.default
+        inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
 
-      # Zed editor
-      zed-editor
+        # Zed editor
+        zed-editor
 
-      # ClaudeCode
-      claude-code
+        # ClaudeCode
+        claude-code
 
-      # CLI
-      license-cli
+        # CLI
+        license-cli
 
-      # git
-      gh
-      glab
+        # git
+        gh
+        glab
 
-      # Misc
-      texliveFull
+        # Misc
+        texliveFull
 
-      # niri's XF86AudioPlay/Next/Prev binds (and openlogi media gestures) shell out to this
-      playerctl
+        # niri's XF86AudioPlay/Next/Prev binds (and openlogi media gestures) shell out to this
+        playerctl
 
-      # GUI Applications
-      spotify-tray
-      vscode
-      spotify
-      google-chrome
-      whatsapp-electron
-      vesktop
-      obs-studio
-      mpv
-      nemo
-    ]) ++ packageSets.devops;
+        # GUI Applications
+        spotify-tray
+        vscode
+        spotify
+        google-chrome
+        whatsapp-electron
+        vesktop
+        obs-studio
+        mpv
+        nemo
+      ])
+      ++ packageSets.devops;
 
-    openssh.authorizedKeys.keys = [ 
+    openssh.authorizedKeys.keys = [
       config.my.constants.ssh-keys.arqam
     ];
   };

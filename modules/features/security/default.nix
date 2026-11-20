@@ -9,22 +9,33 @@
 #   - GnuPG agent with SSH support
 #   - Passwordless sudo for wheel group (convenience setting)
 # ============================================================================
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.features.security;
 in
 {
   options.my.features.security = {
     enable = lib.mkEnableOption "Standard Security Settings";
-    ssh = lib.mkEnableOption "OpenSSH Server" // { default = true; };
-    gpgAgent = lib.mkEnableOption "GnuPG Agent" // { default = true; };
-    passwordlessSudo = lib.mkEnableOption "Passwordless sudo for wheel" // { default = false; };
+    ssh = lib.mkEnableOption "OpenSSH Server" // {
+      default = true;
+    };
+    gpgAgent = lib.mkEnableOption "GnuPG Agent" // {
+      default = true;
+    };
+    passwordlessSudo = lib.mkEnableOption "Passwordless sudo for wheel" // {
+      default = false;
+    };
   };
 
   config = lib.mkIf cfg.enable {
     # Passwordless sudo (convenience, disable soon for production)
     security.sudo.wheelNeedsPassword = !cfg.passwordlessSudo;
-    
+
     # GnuPG agent with SSH support
     programs.gnupg.agent = lib.mkIf cfg.gpgAgent {
       enable = true;

@@ -11,7 +11,14 @@
 # Apply with (from inside the container, logged in as arqam):
 #   nix run home-manager -- switch --flake .#arqam@argon
 # ============================================================================
-{ config, lib, pkgs, inputs, packageSets, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  packageSets,
+  ...
+}:
 {
   imports = [
     # Reuse the same package-set definitions the NixOS hosts use - pure data,
@@ -55,7 +62,12 @@
 
     oh-my-zsh = {
       enable = true;
-      plugins = [ "git" "z" "sudo" "extract" ];
+      plugins = [
+        "git"
+        "z"
+        "sudo"
+        "extract"
+      ];
     };
 
     shellAliases = {

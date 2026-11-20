@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.features.graphical.desktop.gnome;
 in
@@ -8,8 +13,8 @@ in
   config = lib.mkIf cfg.enable {
     services.xserver.enable = true;
     services.desktopManager.gnome.enable = true;
-    
-    environment.systemPackages = with pkgs; [ 
+
+    environment.systemPackages = with pkgs; [
       gnome-tweaks
     ];
   };

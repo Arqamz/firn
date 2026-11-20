@@ -1,4 +1,9 @@
-{ config, pkgs, inputs, ... }:
+{
+  config,
+  pkgs,
+  inputs,
+  ...
+}:
 {
   imports = [
     # Include the results of the hardware scan (file systems, kernel modules, etc.)
@@ -21,21 +26,21 @@
   # ============================================================================
   # Security
   my.features.security.enable = true;
-  
+
   # Networking
   networking.networkmanager.enable = true;
-  
+
   # ============================================================================
   # Hardware
   # ============================================================================
   # VM/QEMU hardware
   services.qemuGuest.enable = true;
-  
+
   # ============================================================================
   # Desktop Environments / Window Managers
   # ============================================================================
   # You can enable multiple environments simultaneously.
-  
+
   # 1. GNOME
   my.features.graphical.desktop.gnome.enable = true;
 
@@ -55,7 +60,7 @@
   # Display Manager
   # ============================================================================
   # Select ONE display manager to manage login sessions.
-  
+
   # GDM (Best for GNOME)
   # my.features.graphical.displaymanager.gdm.enable = true;
 
@@ -77,8 +82,13 @@
   # ============================================================================
   users.users.arqam = {
     isNormalUser = true;
-    extraGroups = [ "wheel" "networkmanager" "video" "audio" ];
-    openssh.authorizedKeys.keys = [ 
+    extraGroups = [
+      "wheel"
+      "networkmanager"
+      "video"
+      "audio"
+    ];
+    openssh.authorizedKeys.keys = [
       config.my.constants.ssh-keys.arqam
     ];
   };

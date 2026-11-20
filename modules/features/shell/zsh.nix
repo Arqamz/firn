@@ -3,7 +3,13 @@
 # ============================================================================
 # ZSH with Powerlevel10k, Oh My Zsh, autosuggestions, and syntax highlighting.
 # ============================================================================
-{ config, lib, pkgs, inputs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 let
   cfg = config.my.features.shell.zsh;
 in
@@ -42,7 +48,7 @@ in
       # enableBashCompletion = true;
       autosuggestions.enable = true;
       syntaxHighlighting.enable = true;
-      
+
       histSize = 10000;
       histFile = "$HOME/.zsh_history";
 
@@ -66,8 +72,8 @@ in
                 case "$line" in
                   "??"*) ((untracked++)) ;;            # untracked
                   [MADRC?]*)
-                    [[ "${line:0:1}" != " " && "${line:0:1}" != "?" ]] && ((staged++))
-                    [[ "${line:1:1}" != " " && "${line:1:1}" != "?" ]] && ((modified++))
+                    [[ "${"line:0:1"}" != " " && "${"line:0:1"}" != "?" ]] && ((staged++))
+                    [[ "${"line:1:1"}" != " " && "${"line:1:1"}" != "?" ]] && ((modified++))
                     ;;
                 esac
               done <<< "$(git status --porcelain 2>/dev/null)"
@@ -101,7 +107,12 @@ in
 
       ohMyZsh = {
         enable = true;
-        plugins = [ "git" "z" "sudo" "extract"];
+        plugins = [
+          "git"
+          "z"
+          "sudo"
+          "extract"
+        ];
       };
     };
 

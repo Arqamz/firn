@@ -1,7 +1,11 @@
 # Nebius AI Cloud CLI - not packaged in nixpkgs, so fetch the pinned static
 # binary release directly. Bump `version`/`hash` together when updating
 # (https://storage.eu-north1.nebius.cloud/cli/release/stable).
-{ lib, stdenvNoCC, fetchurl }:
+{
+  lib,
+  stdenvNoCC,
+  fetchurl,
+}:
 stdenvNoCC.mkDerivation rec {
   pname = "nebius-cli";
   version = "0.12.267";

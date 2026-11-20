@@ -9,12 +9,17 @@
 # This role provides:
 #   - Libvirtd virtualisation
 #   - Kernel tuning (future)
-#   - Performance-oriented sysctl settings (future) 
+#   - Performance-oriented sysctl settings (future)
 #   - Custom kernel patches (future)
 #
 # It does NOT assume graphical capabilities or user interaction.
 # ============================================================================
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.roles.compute;
 in
@@ -23,7 +28,7 @@ in
 
   config = lib.mkIf cfg.enable {
     my.features.virtualisation.libvirtd.enable = lib.mkDefault true;
-    
+
     # Kernel tuning and other performance settings could go here
     # boot.kernel.sysctl = { ... };
   };

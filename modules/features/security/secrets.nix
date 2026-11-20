@@ -13,7 +13,7 @@ let
 in
 {
   options.my.features.security.secrets = {
-    enable = lib.mkEnableOption "Age-encrypted secrets management" // { 
+    enable = lib.mkEnableOption "Age-encrypted secrets management" // {
       default = true;
     };
   };
@@ -42,7 +42,7 @@ in
         owner = "root";
         group = "root";
       };
-      
+
     };
   };
 }

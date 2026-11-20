@@ -21,7 +21,7 @@ in
     # Clean /tmp on boot and use tmpfs
     boot.tmp.cleanOnBoot = true;
     boot.tmp.useTmpfs = true;
-    
+
     # Basic locale
     i18n.defaultLocale = "en_US.UTF-8";
     console.keyMap = "us";

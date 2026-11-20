@@ -3,7 +3,12 @@
 # ============================================================================
 # Nvidia GPU drivers with modesetting and power management.
 # ============================================================================
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.hardware.nvidia;
 in
@@ -22,6 +27,6 @@ in
       nvidiaSettings = true;
       nvidiaPersistenced = true;
       package = config.boot.kernelPackages.nvidiaPackages.stable;
-    };    
+    };
   };
 }

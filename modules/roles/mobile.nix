@@ -14,7 +14,12 @@
 #
 # It does NOT assume graphical capabilities.
 # ============================================================================
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.roles.mobile;
 in
@@ -24,7 +29,7 @@ in
   config = lib.mkIf cfg.enable {
     my.features.power.enable = lib.mkDefault true;
     my.features.power.mobile = lib.mkDefault true;
-    
+
     # Backlight control (programs.light was removed from nixpkgs). brightnessctl
     # ships udev rules that grant the active session access to the backlight.
     environment.systemPackages = [ pkgs.brightnessctl ];

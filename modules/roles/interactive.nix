@@ -15,7 +15,14 @@
 #
 # It does NOT assume graphical capabilities, audio, or hardware features.
 # ============================================================================
-{ config, lib, pkgs, inputs, packageSets, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  packageSets,
+  ...
+}:
 let
   cfg = config.my.roles.interactive;
 in
@@ -23,17 +30,13 @@ in
   options.my.roles.interactive.enable = lib.mkEnableOption "Interactive Role";
 
   config = lib.mkIf cfg.enable {
-    
+
     # Enable ZSH shell feature
     my.features.shell.zsh.enable = lib.mkDefault true;
 
     # Package composition from constants
     environment.systemPackages = (
-      packageSets.core
-      ++ packageSets.nix
-      ++ packageSets.inspect
-      ++ packageSets.net
-      ++ packageSets.ux
+      packageSets.core ++ packageSets.nix ++ packageSets.inspect ++ packageSets.net ++ packageSets.ux
     );
 
     # Font configuration for terminals

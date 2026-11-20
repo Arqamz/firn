@@ -14,7 +14,12 @@
 # nixos/modules/services/hardware/nvidia-container-toolkit/default.nix when
 # bumping nixpkgs).
 # ============================================================================
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.features.virtualisation.docker;
 in
@@ -33,9 +38,7 @@ in
 
     virtualisation.docker.daemon.settings = lib.mkIf cfg.nvidia {
       default-runtime = "nvidia";
-      runtimes.nvidia.path = lib.getExe'
-        (lib.getOutput "tools" config.hardware.nvidia-container-toolkit.package)
-        "nvidia-container-runtime";
+      runtimes.nvidia.path = lib.getExe' (lib.getOutput "tools" config.hardware.nvidia-container-toolkit.package) "nvidia-container-runtime";
     };
 
     # The runtime shells out to the toolkit's tools, so docker needs them on PATH.
@@ -67,8 +70,8 @@ in
 
     # Client tooling for working with containers and local k8s.
     environment.systemPackages = with pkgs; [
-      docker-compose  # multi-container orchestration via compose files
-      lazydocker      # terminal UI for managing docker containers/images
+      docker-compose # multi-container orchestration via compose files
+      lazydocker # terminal UI for managing docker containers/images
     ];
   };
 }

@@ -10,7 +10,14 @@
 #   - GPIO: 40-pin header with I2C, SPI, PWM support
 #
 # ============================================================================
-{ config, lib, pkgs, inputs, modulesPath, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  modulesPath,
+  ...
+}:
 {
   # ============================================================================
   # Imports
@@ -42,17 +49,17 @@
   # ============================================================================
   # Configure the SD card image for flashing to the Raspberry Pi
   # The sd-image module from nixpkgs already provides the base options
-  
+
   # Set custom image filename
   image = {
     baseName = lib.mkForce "boron";
     fileName = lib.mkForce "boron.img";
   };
-  
+
   sdImage = {
     # Disable bzip2 compression to speed up image builds during cross-compilation
     compressImage = false;
-    
+
     # Append extra Raspberry Pi firmware configuration to config.txt
     populateFirmwareCommands = lib.mkAfter ''
       config=firmware/config.txt
@@ -70,11 +77,11 @@
   # ============================================================================
   # Features
   # ============================================================================
-  
+
   # Enable security features (SSH, sudo, etc.)
   my.features.security = {
     enable = true;
-    passwordlessSudo = true;  # Required for remote nixos-rebuild
+    passwordlessSudo = true; # Required for remote nixos-rebuild
   };
 
   # NetworkManager for WiFi + USB Ethernet
@@ -96,7 +103,7 @@
       allowedUDPPorts = [ ];
     };
   };
-  
+
   # ============================================================================
   # Services
   # ============================================================================
@@ -157,13 +164,13 @@
   #     };
   #   };
   # };
-  
+
   # NTP time synchronization
   services.timesyncd.enable = true;
 
   # Auto-login on serial console
   services.getty.autologinUser = "arqam";
-  
+
   # ============================================================================
   # System Identity & Locale
   # ============================================================================
@@ -177,7 +184,7 @@
     isNormalUser = true;
     home = "/home/arqam";
     description = "arqam";
-    extraGroups = [ 
+    extraGroups = [
       "wheel"
       "networkmanager"
     ];
@@ -187,8 +194,8 @@
       toybox
       sl
     ];
-    
-    openssh.authorizedKeys.keys = [ 
+
+    openssh.authorizedKeys.keys = [
       config.my.constants.ssh-keys.arqam
     ];
   };

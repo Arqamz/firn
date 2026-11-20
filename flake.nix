@@ -9,7 +9,7 @@
   inputs = {
     # Main package repository, following the rolling 'unstable' channel to always get latest packages
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    
+
     # Hardware-specific modules (the Raspberry Pi kernels left nixpkgs)
     nixos-hardware = {
       url = "github:NixOS/nixos-hardware";
@@ -99,15 +99,17 @@
   # This "drip-down" design means alot of the configuration can be abstracted here,
   # and host files only contain machine-specific features and overrides.
   # ============================================================================
-  outputs = { self, nixpkgs, ... }@inputs:
+  outputs =
+    { self, nixpkgs, ... }@inputs:
     let
       # Import custom library functions (e.g. mkSystem) passing inputs for access
       lib = import ./lib { inherit inputs; };
-    in {
+    in
+    {
       # NixOS System Configurations
       # Accessible via `nixos-rebuild switch --flake .#<hostname>`
       nixosConfigurations = {
-        
+
         # ======================================================================
         # Platinum - Desktop Workstation
         # ======================================================================
@@ -118,10 +120,13 @@
           system = "x86_64-linux";
           platform = "nixos-linux";
           stateVersion = "25.11";
-          roles = [ "interactive" "compute" ];
+          roles = [
+            "interactive"
+            "compute"
+          ];
           modules = [ ./hosts/platinum ];
         };
-        
+
         # ======================================================================
         # Antimony - Laptop Workstation
         # ======================================================================
@@ -132,7 +137,10 @@
           system = "x86_64-linux";
           platform = "nixos-linux";
           stateVersion = "25.11";
-          roles = [ "interactive" "mobile" ];
+          roles = [
+            "interactive"
+            "mobile"
+          ];
           modules = [ ./hosts/antimony ];
         };
 

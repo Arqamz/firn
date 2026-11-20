@@ -32,7 +32,7 @@ in
   options.my.hardware.rpizero2.enable = lib.mkEnableOption "Raspberry Pi Zero 2W Hardware";
 
   config = lib.mkIf cfg.enable {
-    
+
     # ============================================================================
     # Memory Management
     # ============================================================================
@@ -51,10 +51,10 @@ in
       # Disable redistributable firmware to keep the system minimal
       # Only include essential wireless firmware for WiFi functionality
       enableRedistributableFirmware = lib.mkForce false;
-      
+
       # WiFi firmware is required for the Pi Zero 2W's built-in wireless
       firmware = [ pkgs.raspberrypiWirelessFirmware ];
-      
+
       # Enable I2C bus for hardware interfacing (sensors, displays, etc.)
       i2c.enable = true;
 
@@ -98,15 +98,15 @@ in
     boot = {
       # Kernel modules required for USB boot and storage
       initrd.availableKernelModules = [
-        "xhci_pci"     # USB 3.0 controller
-        "usbhid"       # USB human interface devices
-        "usb_storage"  # USB mass storage
+        "xhci_pci" # USB 3.0 controller
+        "usbhid" # USB human interface devices
+        "usb_storage" # USB mass storage
       ];
 
       loader = {
         # The Pi uses its own bootloader, not GRUB
         grub.enable = false;
-        
+
         # Use the generic extlinux-compatible bootloader
         # This is standard for ARM devices
         generic-extlinux-compatible.enable = true;

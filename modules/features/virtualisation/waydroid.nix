@@ -10,7 +10,12 @@
 # such as libndk, installed separately via waydroid_script after first boot
 # - that's not something the nix module can provide.
 # ============================================================================
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.features.virtualisation.waydroid;
 in
