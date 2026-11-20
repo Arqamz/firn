@@ -30,6 +30,6 @@ in
   config = lib.mkIf cfg.enable {
     my.features.shell.zsh.enable = lib.mkDefault true;
 
-    environment.systemPackages = (packageSets.core ++ packageSets.net);
+    environment.systemPackages = packageSets.core ++ packageSets.net;
   };
 }

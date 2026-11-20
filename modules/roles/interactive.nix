@@ -35,9 +35,8 @@ in
     my.features.shell.zsh.enable = lib.mkDefault true;
 
     # Package composition from constants
-    environment.systemPackages = (
-      packageSets.core ++ packageSets.nix ++ packageSets.inspect ++ packageSets.net ++ packageSets.ux
-    );
+    environment.systemPackages =
+      packageSets.core ++ packageSets.nix ++ packageSets.inspect ++ packageSets.net ++ packageSets.ux;
 
     # Font configuration for terminals
     fonts.packages = with pkgs; [

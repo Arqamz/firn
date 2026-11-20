@@ -32,7 +32,7 @@
         nix-tree
         cachix
       ]
-      ++ [ (inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default) ];
+      ++ [ inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default ];
 
     ux = with pkgs; [
       eza

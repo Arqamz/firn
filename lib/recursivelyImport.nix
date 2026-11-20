@@ -16,8 +16,6 @@ let
     else
       lib.filesystem.listFilesRecursive elem;
 
-  toStr = elem: if isPath elem then toString elem else "";
-
   collect =
     {
       list,

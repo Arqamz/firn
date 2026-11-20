@@ -1,0 +1,5 @@
+# Dotted keys grouped under commented sections are the house style in host and
+# module files, so the repeated-keys rule only adds noise. Generated hardware
+# files are not ours to restyle.
+disabled = ["repeated_keys"]
+ignore = ["hosts/*/hardware-configuration.nix"]
