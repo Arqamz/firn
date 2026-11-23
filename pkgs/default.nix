@@ -12,6 +12,18 @@ final: _prev: {
   # Not packaged in nixpkgs: the pinned static release binary.
   nebius-cli = final.callPackage ./nebius-cli.nix { };
 
+  # nixpkgs-unstable lags upstream (1.169.0 vs 2.7.0). Drop this override once
+  # nixpkgs catches up.
+  doctl = _prev.doctl.overrideAttrs (_: rec {
+    version = "2.7.0";
+    src = final.fetchFromGitHub {
+      owner = "digitalocean";
+      repo = "doctl";
+      tag = "v${version}";
+      hash = "sha256-LCxYt+0uysJiTJ3rHSINrjcAu0QLNrSA6jsWLwLrrzM=";
+    };
+  });
+
   # Deliberately shadows nixpkgs' `openlogi`: the upstream flake tracks far
   # ahead of nixpkgs (the Actions Ring and MX Master 4 haptics need it) and
   # needs the fixes in openlogi.nix. `programs.openlogi` picks this up because
