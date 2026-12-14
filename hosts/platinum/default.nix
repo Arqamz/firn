@@ -121,6 +121,9 @@
         # ClaudeCode
         claude-code
 
+        # Grok Bot (xAI desktop agent)
+        grok-bot
+
         # CLI
         license-cli
 

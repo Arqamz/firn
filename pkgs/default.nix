@@ -12,6 +12,9 @@ final: _prev: {
   # Not packaged in nixpkgs: the pinned static release binary.
   nebius-cli = final.callPackage ./nebius-cli.nix { };
 
+  # Not packaged in nixpkgs: the pinned official AppImage.
+  grok-bot = final.callPackage ./grok-bot.nix { };
+
   # nixpkgs-unstable lags upstream (1.169.0 vs 2.7.0). Drop this override once
   # nixpkgs catches up.
   doctl = _prev.doctl.overrideAttrs (_: rec {
