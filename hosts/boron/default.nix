@@ -95,33 +95,15 @@
   # ============================================================================
   # Networking
   # ============================================================================
-  networking = {
-    # Configure firewall to only allow access via Tailscale
-    # This provides secure remote access without exposing services
-    firewall = {
-      enable = true;
-      # Trust all traffic from Tailscale interface
-      trustedInterfaces = [ "tailscale0" ];
-      # No ports exposed to public/local WiFi network
-      allowedTCPPorts = [ ];
-      allowedUDPPorts = [ ];
-    };
-  };
-
-  # ============================================================================
-  # Services
-  # ============================================================================
-  # SSH server for remote access
-  services.openssh = {
+  # Services are reached over the tailnet only: everything on tailscale0 is
+  # trusted, while the WiFi side gets nothing beyond the key-only OpenSSH
+  # fallback (opened by the security feature).
+  networking.firewall = {
     enable = true;
-    settings = {
-      # Disable password authentication - key-based auth only
-      PasswordAuthentication = lib.mkForce false;
-      KbdInteractiveAuthentication = lib.mkForce false;
-    };
+    trustedInterfaces = [ "tailscale0" ];
   };
 
-  # Tailscale VPN
+  # Tailscale's WireGuard port, so peers can connect directly instead of via DERP
   services.tailscale.openFirewall = true;
 
   # ============================================================================

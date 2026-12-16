@@ -54,8 +54,10 @@
   # Security - GnuPG agent, OpenSSH server and sudo settings
   my.features.security.enable = true;
 
-  # For remote deployment over ssh
-  services.openssh.settings.PermitRootLogin = lib.mkForce "yes";
+  # Remote deployment logs in as root over OpenSSH, with the same key as the
+  # user (password logins are disabled fleet-wide).
+  services.openssh.settings.PermitRootLogin = lib.mkForce "prohibit-password";
+  users.users.root.openssh.authorizedKeys.keys = config.my.user.authorizedKeys;
 
   # System (boot/locale)
   my.features.system.enable = true;

@@ -5,7 +5,7 @@
 # Appropriate for interactive systems that need remote access.
 #
 # This feature provides:
-#   - OpenSSH server with secure defaults
+#   - OpenSSH server: key-only, no root login
 #   - GnuPG agent with SSH support
 #   - Passwordless sudo for wheel group (convenience setting)
 # ============================================================================
@@ -43,12 +43,15 @@ in
       pinentryPackage = pkgs.pinentry-curses;
     };
 
-    # OpenSSH server
+    # OpenSSH server, key-only. On the tailnet, port 22 is answered by
+    # Tailscale SSH instead (see modules/features/network/vpn/tailscale.nix),
+    # so this is mainly the LAN fallback for when Tailscale is down.
     services.openssh = lib.mkIf cfg.ssh {
       enable = true;
       settings = {
         PermitRootLogin = "no";
-        PasswordAuthentication = true;
+        PasswordAuthentication = false;
+        KbdInteractiveAuthentication = false;
       };
     };
   };

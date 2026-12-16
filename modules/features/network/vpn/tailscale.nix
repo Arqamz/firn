@@ -17,6 +17,9 @@
 #   # Also accept subnet routes advertised by other nodes
 #   my.features.network.vpn.tailscale.acceptRoutes = true;
 #
+#   # Tailscale SSH (on by default through modules/policy/tailnet.nix)
+#   my.features.network.vpn.tailscale.ssh = true;
+#
 #   # No automatic login (authenticate by hand with `tailscale up`)
 #   my.features.network.vpn.tailscale = {
 #     enable = true;
@@ -46,7 +49,7 @@ let
 
   # `tailscale up` refuses to change settings on a configured node unless every
   # non-default flag is repeated, so the same flags go to `up` and `set`.
-  flags = lib.optional cfg.acceptRoutes "--accept-routes";
+  flags = lib.optional cfg.acceptRoutes "--accept-routes" ++ lib.optional cfg.ssh "--ssh";
 in
 {
   options.my.features.network.vpn.tailscale = {
@@ -56,6 +59,17 @@ in
       type = lib.types.bool;
       default = false;
       description = "Accept subnet routes advertised by other nodes on the tailnet.";
+    };
+
+    ssh = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = ''
+        Run Tailscale SSH: tailscaled answers port 22 on this node's tailnet
+        address and authenticates by tailnet identity, as allowed by the
+        `ssh` rules of the tailnet policy (no SSH keys needed). OpenSSH keeps
+        serving every other interface.
+      '';
     };
 
     auth = {
