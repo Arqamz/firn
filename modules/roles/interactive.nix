@@ -8,6 +8,7 @@
 #
 # This role provides:
 #   - Shell configuration (zsh default with powerlevel10k)
+#   - Zellij terminal multiplexer for persistent, re-attachable sessions
 #   - CLI tools (ripgrep, fd, jq, yazi, eza, etc.)
 #   - Terminal fonts
 #   - TUI utilities
@@ -32,6 +33,7 @@ in
 
     # Enable ZSH shell feature
     my.features.shell.zsh.enable = lib.mkDefault true;
+    my.features.shell.zellij.enable = lib.mkDefault true;
 
     # Package composition from constants
     environment.systemPackages =
