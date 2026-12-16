@@ -2,13 +2,10 @@
 let
   recursivelyImport = import ./recursivelyImport.nix { lib = inputs.nixpkgs.lib; };
 
-  # Every role defined under modules/roles. Keep in sync when adding one.
-  knownRoles = [
-    "interactive"
-    "mobile"
-    "compute"
-    "server"
-  ];
+  # Every role defined under modules/roles: one `<role>.nix` file per role.
+  knownRoles = map (inputs.nixpkgs.lib.removeSuffix ".nix") (
+    builtins.attrNames (builtins.readDir ../modules/roles)
+  );
 in
 {
   # ============================================================================
