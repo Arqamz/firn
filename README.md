@@ -36,14 +36,14 @@ This approach ensures code is **composable**, **explainable**, and **reusable** 
 ### Structure
 - **`flake.nix`**: The compilation entry point. It defines dependencies (inputs) and the resulting system configurations (outputs).
 - **`hosts/`**: Machine-specific configurations. Each directory here corresponds to a nix host, containing its hardware scan (`hardware-configuration.nix`) and unique overrides (`default.nix`).
-- **`modules/`**: The building blocks of the system.
-  - **`core/`**: The absolute minimum configuration defaults applied to every machine. Only universal settings live here.
+- **`modules/`**: The building blocks of the system. Every `.nix` file in the tree is imported automatically, so adding a module means dropping in a file.
+  - **`core/`**: The absolute minimum applied to every machine: nix settings and the primary user (`my.user`). Only universal settings live here.
+  - **`constants/`**: Public, reusable data such as SSH keys and package sets.
   - **`policy/`**: Intentional defaults and global preferences (e.g., unfree software, tailscale, garbage collection, security policies).
   - **`features/`**: Opt-in units of functionality (e.g., `graphical/niri`, `audio/pipewire`, `network/`). Features are narrow and implementation-focused.
-  - **`roles/`**: High-level machine identities (`interactive`, `server`, `mobile`, `compute`) that compose features to define a system's purpose.
+  - **`roles/`**: High-level machine identities (`interactive`, `server`, `mobile`, `compute`) that compose features to define a system's purpose. A role is just a file: `mkSystem` derives the valid role names from `modules/roles/*.nix`.
 - **`pkgs/`**: Local packages (not in nixpkgs, or needing local fixes), one file each, applied to every host as an overlay and exposed as `overlays.default`.
-- **`pkgs/`**: Local packages (not in nixpkgs, or needing local fixes), one file each, applied to every host as an overlay and exposed as `overlays.default`.
-- **`lib/`**: Helpers like `mkSystem` and `recursivelyImport` to streamline system creation and reduce boilerplate. `lib/dev.nix` defines the formatter, linters and git hooks. `lib/dev.nix` defines the formatter, linters and git hooks.
+- **`lib/`**: Helpers like `mkSystem` and `recursivelyImport` to streamline system creation and reduce boilerplate. `lib/dev.nix` defines the formatter, linters and git hooks.
 
 ## The Fleet
 
@@ -55,10 +55,20 @@ This approach ensures code is **composable**, **explainable**, and **reusable** 
 | **Nickel** | A QEMU VM used to try desktop environments (GNOME, Plasma, niri, XFCE). | `interactive` | NixOS ● x86_64-linux |
 | **Boron** | Headless Raspberry Pi Zero 2W for light homelabbing, cross-compiled and deployed over SSH. | `server` | NixOS ● aarch64-linux |
 | **Argon** | Debian under proot on Android. It cannot run NixOS, so it is a standalone home-manager profile (the one place home-manager is used). | n/a | home-manager ● aarch64-linux |
-| **Antimony** | HP 15cc101nx laptop running Hyprland with the Noctalia shell. | `interactive`, `mobile` | NixOS ● x86_64-linux |
-| **Nickel** | A QEMU VM used to try desktop environments (GNOME, Plasma, niri, XFCE). | `interactive` | NixOS ● x86_64-linux |
-| **Boron** | Headless Raspberry Pi Zero 2W for light homelabbing, cross-compiled and deployed over SSH. | `server` | NixOS ● aarch64-linux |
-| **Argon** | Debian under proot on Android. It cannot run NixOS, so it is a standalone home-manager profile (the one place home-manager is used). | n/a | home-manager ● aarch64-linux |
+
+## Remote Access
+
+Every host is built to be driven headless from any device on the tailnet:
+
+```sh
+ssh platinum   # Tailscale SSH: tailnet identity, no keys to copy around
+za             # attach to the `main` zellij session (created on first use)
+               # Ctrl+o d detaches; the session keeps running
+```
+
+- **Tailscale SSH** answers port 22 on each host's tailnet address (`my.features.network.vpn.tailscale.ssh`, on by default through `policy/tailnet.nix`). Who may log in as whom comes from the `ssh` rules of the tailnet policy in the Tailscale admin console.
+- **OpenSSH** is key-only and stays reachable on the LAN as the fallback for when Tailscale is down.
+- **Zellij** (`my.features.shell.zellij`, from the `interactive` and `server` roles) keeps sessions alive across disconnects and serializes them, so `zellij attach <name>` can resurrect one after a reboot. `zl` lists sessions.
 
 ## Development
 
