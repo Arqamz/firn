@@ -169,11 +169,8 @@
   #   };
   # };
 
-  # NTP time synchronization
-  services.timesyncd.enable = true;
-
   # Auto-login on serial console
-  services.getty.autologinUser = "arqam";
+  services.getty.autologinUser = config.my.user.name;
 
   # ============================================================================
   # System Identity & Locale
@@ -184,23 +181,9 @@
   # ============================================================================
   # User Configuration
   # ============================================================================
-  users.users.arqam = {
-    isNormalUser = true;
-    home = "/home/arqam";
-    description = "arqam";
-    extraGroups = [
-      "wheel"
-      "networkmanager"
-    ];
-
-    packages = with pkgs; [
-      microfetch
-      toybox
-      sl
-    ];
-
-    openssh.authorizedKeys.keys = [
-      config.my.constants.ssh-keys.arqam
-    ];
-  };
+  users.users.${config.my.user.name}.packages = with pkgs; [
+    microfetch
+    toybox
+    sl
+  ];
 }

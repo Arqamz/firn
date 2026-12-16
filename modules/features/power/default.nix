@@ -1,15 +1,11 @@
 # ============================================================================
 # Power Management Feature
 # ============================================================================
-# Power management with UPower and tuned.
-# Set `mobile = true` for laptop-specific optimizations.
+# UPower (battery policy, also feeds shell widgets) and tuned (power profiles).
+# Set `mobile = true` on laptops: hibernate on critical battery and honour the
+# lid switch; desktops power off instead and ignore the lid.
 # ============================================================================
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+{ config, lib, ... }:
 let
   cfg = config.my.features.power;
 in
@@ -20,32 +16,16 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-
-    # -- UPower --
     services.upower = {
       enable = true;
       usePercentageForPolicy = true;
       percentageLow = 20;
       percentageCritical = 10;
       percentageAction = 5;
-    }
-    // (lib.optionalAttrs cfg.mobile {
-      # Laptop specific overrides
-      criticalPowerAction = "Hibernate";
-      ignoreLid = false;
-    })
-    // (lib.optionalAttrs (!cfg.mobile) {
-      # Desktop specific overrides
-      criticalPowerAction = "PowerOff";
-      ignoreLid = true;
-    });
-
-    # -- Tuned --
-    services.tuned = {
-      enable = true;
+      criticalPowerAction = if cfg.mobile then "Hibernate" else "PowerOff";
+      ignoreLid = !cfg.mobile;
     };
 
-    # Automatically select a profile based on mobile flag if not explicitly set by user elsewhere
-    # profile = lib.mkDefault (if cfg.mobile then "balanced" else "throughput-performance");
+    services.tuned.enable = true;
   };
 }

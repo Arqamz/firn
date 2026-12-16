@@ -51,23 +51,11 @@
     wifi.home.enable = true;
   };
 
-  # DNS servers must be set manually since the feature doesn't assume them
-  networking.nameservers = [
-    "1.1.1.1"
-    "8.8.8.8"
-  ];
-
-  # Security - Enables GNUPG agent, OpenSSH server, and sudo settings
-  my.features.security = {
-    enable = true;
-    passwordlessSudo = true;
-  };
+  # Security - GnuPG agent, OpenSSH server and sudo settings
+  my.features.security.enable = true;
 
   # For remote deployment over ssh
   services.openssh.settings.PermitRootLogin = lib.mkForce "yes";
-
-  # Tailscale VPN
-  my.features.network.vpn.tailscale.enable = true;
 
   # System (boot/locale)
   my.features.system.enable = true;
@@ -75,7 +63,7 @@
   # ============================================================================
   # Memory Management
   # ============================================================================
-  # Enable zram for RAM compression - provides compressed swap in RAM
+  # Compressed swap in RAM
   zramSwap = {
     enable = true;
     algorithm = "zstd";
@@ -85,48 +73,30 @@
   # Services
   # ============================================================================
 
-  # NTP time synchronization
-  services.timesyncd.enable = true;
-
   # Auto-login on tty1
-  services.getty.autologinUser = "arqam";
+  services.getty.autologinUser = config.my.user.name;
 
   # ============================================================================
   # User Configuration
   # ============================================================================
-  users.users.arqam = {
-    isNormalUser = true;
-    home = "/home/arqam";
-    description = "arqam";
-    extraGroups = [
-      "wheel"
-      "networkmanager"
-    ];
+  users.users.${config.my.user.name}.packages = with pkgs; [
+    # Flake inputs
+    inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
+    libnotify # notify-send, used by Claude Code hooks (Noctalia is the notification daemon)
+    inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
 
-    packages = with pkgs; [
-      # Flake inputs
-      inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
-      libnotify # notify-send, used by Claude Code hooks (Noctalia is the notification daemon)
-      #inputs.opencode.packages.${pkgs.stdenv.hostPlatform.system}.default
-      inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
+    # CLI
+    license-cli
 
-      # CLI
-      license-cli
-
-      # GUI Applications
-      spotify-tray
-      vscode
-      spotify
-      google-chrome
-      whatsapp-electron
-      vesktop
-      obs-studio
-      mpv
-      nemo
-    ];
-
-    openssh.authorizedKeys.keys = [
-      config.my.constants.ssh-keys.arqam
-    ];
-  };
+    # GUI Applications
+    spotify-tray
+    vscode
+    spotify
+    google-chrome
+    whatsapp-electron
+    vesktop
+    obs-studio
+    mpv
+    nemo
+  ];
 }
