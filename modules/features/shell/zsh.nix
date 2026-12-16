@@ -21,16 +21,10 @@ in
   config = lib.mkIf cfg.enable {
     users.defaultUserShell = pkgs.zsh;
 
-    environment.systemPackages = with pkgs; [
-      zsh-powerlevel10k
-      zsh-autosuggestions
-      zsh-syntax-highlighting
-    ];
-
-    fonts.packages = with pkgs; [
-      meslo-lgs-nf
-      nerd-fonts.jetbrains-mono
-    ];
+    # Autosuggestions/syntax highlighting come from programs.zsh below and the
+    # theme is sourced from the store, so no extra packages are needed. The
+    # MesloLGS NF font p10k wants is installed by the interactive role: a
+    # headless server only ever renders the prompt in a remote terminal.
 
     # Add p10k configuration file to /etc/powerlevel10k/p10k.zsh
     environment.etc."powerlevel10k/p10k.zsh".source = inputs.dotfiles.files.zsh.p10k;
@@ -72,17 +66,17 @@ in
                 case "$line" in
                   "??"*) ((untracked++)) ;;            # untracked
                   [MADRC?]*)
-                    [[ "${"line:0:1"}" != " " && "${"line:0:1"}" != "?" ]] && ((staged++))
-                    [[ "${"line:1:1"}" != " " && "${"line:1:1"}" != "?" ]] && ((modified++))
+                    [[ "''${line:0:1}" != " " && "''${line:0:1}" != "?" ]] && ((staged++))
+                    [[ "''${line:1:1}" != " " && "''${line:1:1}" != "?" ]] && ((modified++))
                     ;;
                 esac
               done <<< "$(git status --porcelain 2>/dev/null)"
-              
+
               gitstat="%F{magenta}$branch%f"
               [[ $staged -gt 0 ]] && gitstat="$gitstat %F{green}+$staged%f"
               [[ $modified -gt 0 ]] && gitstat="$gitstat %F{yellow}!$modified%f"
               [[ $untracked -gt 0 ]] && gitstat="$gitstat %F{red}?$untracked%f"
-              
+
               echo "($gitstat)"
             fi
           }
@@ -99,7 +93,7 @@ in
 
           # Initialize Powerlevel10k
           source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
-          
+
           # Source the p10k configuration file
           [[ -f /etc/powerlevel10k/p10k.zsh ]] && source /etc/powerlevel10k/p10k.zsh
         fi

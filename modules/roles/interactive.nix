@@ -39,6 +39,7 @@ in
 
     # Font configuration for terminals
     fonts.packages = with pkgs; [
+      meslo-lgs-nf # Powerlevel10k's recommended font
       nerd-fonts.jetbrains-mono
       noto-fonts
       noto-fonts-cjk-sans
